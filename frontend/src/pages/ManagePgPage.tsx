@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
-import { BedDouble, BedSingle, Plus, Trash2, Loader2, Edit, Building } from 'lucide-react';
+import { BedDouble, BedSingle, Plus, Trash2, Loader2, Building } from 'lucide-react';
 
 type RoomType = 'PRIVATE' | 'SHARED';
 type RoomCategory = 'BOYS' | 'GIRLS' | 'FAMILY';

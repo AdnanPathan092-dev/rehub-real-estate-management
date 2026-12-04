@@ -1,4 +1,12 @@
-import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+
+import React, {
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+  ReactNode,
+} from 'react';
+
 import { User, AuthContextType, RegisterRequest } from '../types/Auth';
 import { authService } from '../services/authApi';
 
@@ -6,9 +14,11 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const useAuth = () => {
   const context = useContext(AuthContext);
+
   if (context === undefined) {
     throw new Error('useAuth must be used within an AuthProvider');
   }
+
   return context;
 };
 
@@ -28,6 +38,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
       if (storedToken && storedUser) {
         setToken(storedToken);
+
         try {
           const userData = JSON.parse(storedUser);
           setUser(userData);
@@ -37,6 +48,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
           localStorage.removeItem('user');
         }
       }
+
       setLoading(false);
     };
 
@@ -60,6 +72,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       const response = await authService.loginWithOtp(email, otpCode);
 
       setToken(response.token);
+
       const userData: User = {
         id: response.id,
         email: response.email,
@@ -79,11 +92,13 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     }
   };
 
+  // Login with email and password
   const login = async (email: string, password: string) => {
     try {
       const response = await authService.login({ email, password });
 
       setToken(response.token);
+
       const userData: User = {
         id: response.id,
         email: response.email,
@@ -103,11 +118,13 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     }
   };
 
+  // Register a new user
   const register = async (data: RegisterRequest) => {
     try {
       const response = await authService.register(data);
 
       setToken(response.token);
+
       const userData: User = {
         id: response.id,
         email: response.email,
@@ -127,40 +144,14 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     }
   };
 
+  // Logout
   const logout = () => {
     console.log('Logging out and clearing all auth data');
+
     setUser(null);
     setToken(null);
-    authService.logout();
-  };
 
-  // Debug function to check token validity
-  const debugToken = () => {
-    const storedToken = localStorage.getItem('token');
-    const storedUser = localStorage.getItem('user');
-    console.log('Current auth state:', {
-      hasToken: !!token,
-      hasStoredToken: !!storedToken,
-      hasUser: !!user,
-      hasStoredUser: !!storedUser,
-      tokenLength: storedToken?.length,
-      isAuthenticated: !!user
-    });
-    if (storedToken) {
-      try {
-        const payload = JSON.parse(atob(storedToken.split('.')[1]));
-        const now = Date.now() / 1000;
-        console.log('Token payload:', {
-          exp: payload.exp,
-          iat: payload.iat,
-          sub: payload.sub,
-          isExpired: payload.exp < now,
-          expiresIn: Math.round(payload.exp - now) + 's'
-        });
-      } catch (e) {
-        console.log('Token decode error:', e);
-      }
-    }
+    authService.logout();
   };
 
   const value: AuthContextType = {

@@ -15,8 +15,6 @@ import {
   Share2
 } from 'lucide-react';
 import { Property, PropertyStatus } from '../types/Property';
-import GoogleMap from '../components/GoogleMap';
-import { GeocodingService } from '../services/geocoding';
 import { useAuth } from '../contexts/AuthContext';
 import { sampleProperties } from '../data/sampleProperties';
 import { formatPriceINR } from '../utils/currency';
@@ -27,9 +25,8 @@ const PropertyDetailPage: React.FC = () => {
   const [property, setProperty] = useState<Property | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [coordinates, setCoordinates] = useState<{ lat: number; lng: number } | null>(null);
   const [isLocalProperty, setIsLocalProperty] = useState<boolean>(false);
-  const { isAuthenticated, token, user } = useAuth();
+  const { isAuthenticated, token } = useAuth();
 
   const RAW_BASE = (import.meta as any).env.VITE_API_BASE_URL || 'http://localhost:8889';
   const base = (RAW_BASE as string).replace(/\/+$/, '');
@@ -72,10 +69,9 @@ const PropertyDetailPage: React.FC = () => {
       // 1) Try local sources first (covers sample data and user-created properties)
       if (isNumeric) {
         const userProps: Property[] = JSON.parse(localStorage.getItem('userProperties') || '[]');
-        const local = [...sampleProperties, ...userProps].find(p => p.id === numericId) || null;
+        const local = [...sampleProperties, ...userProps].find(p =>p.id === String(numericId)) || null;
         if (local) {
           setProperty(local);
-          await getPropertyCoordinates(local);
           setIsLocalProperty(true);
           return;
         }
@@ -93,7 +89,6 @@ const PropertyDetailPage: React.FC = () => {
       }
       const data: Property = await res.json();
       setProperty(data);
-      await getPropertyCoordinates(data);
       setIsLocalProperty(false);
     } catch (err) {
       console.error('Error fetching property:', err);
@@ -220,7 +215,6 @@ const PropertyDetailPage: React.FC = () => {
         const text = await res.text();
         throw new Error(text || `Booking failed (${res.status})`);
       }
-      const booking = await res.json();
       // Reset form and navigate to bookings
       setBookingData({
         startDate: '',
@@ -238,33 +232,6 @@ const PropertyDetailPage: React.FC = () => {
     }
   };
 
-  const getPropertyCoordinates = async (property: Property) => {
-    try {
-      // Use existing coordinates if available
-      if (property.latitude && property.longitude) {
-        setCoordinates({ lat: property.latitude, lng: property.longitude });
-        return;
-      }
-
-      // Try to geocode the full address
-      const fullAddress = `${property.address}, ${property.city}, ${property.state} ${property.zipCode}`;
-      const geocodeResult = await GeocodingService.geocodeAddress(fullAddress);
-
-      if (geocodeResult) {
-        setCoordinates({ lat: geocodeResult.lat, lng: geocodeResult.lng });
-      } else {
-        // Fallback to city/state default coordinates
-        const defaultCoords = GeocodingService.getDefaultCoordinates(property.city, property.state);
-        setCoordinates(defaultCoords);
-      }
-    } catch (error) {
-      console.error('Error getting property coordinates:', error);
-      // Fallback to city/state default coordinates
-      const defaultCoords = GeocodingService.getDefaultCoordinates(property.city, property.state);
-      setCoordinates(defaultCoords);
-    }
-  };
-
   const handleDelete = async () => {
     if (!property || !id) return;
 
@@ -275,11 +242,11 @@ const PropertyDetailPage: React.FC = () => {
 
         // Remove from user properties in localStorage
         const userProperties = JSON.parse(localStorage.getItem('userProperties') || '[]');
-        const updatedUserProperties = userProperties.filter((p: Property) => p.id !== propertyId);
+        const updatedUserProperties = userProperties.filter((p: Property) => p.id !== String(propertyId));
         localStorage.setItem('userProperties', JSON.stringify(updatedUserProperties));
 
         // Remove from sample properties array (if it exists there)
-        const sampleIndex = sampleProperties.findIndex(p => p.id === propertyId);
+        const sampleIndex = sampleProperties.findIndex(p => p.id === String(propertyId));
         if (sampleIndex !== -1) {
           sampleProperties.splice(sampleIndex, 1);
         }
@@ -517,40 +484,18 @@ const PropertyDetailPage: React.FC = () => {
               <p className="text-gray-700 leading-relaxed whitespace-pre-line">{property.description}</p>
             </div>
 
-            {/* Location Map */}
+            {/* Property Location */}
             <div className="mb-8">
               <h2 className="text-2xl font-bold text-gray-900 mb-4">Location</h2>
-              <div className="bg-white rounded-lg shadow-card overflow-hidden">
-                <div className="p-4 border-b border-gray-200">
-                  <div className="flex items-center text-gray-700">
-                    <MapPin className="w-5 h-5 mr-2 text-primary-600" />
-                    <span className="font-medium">
-                      {property.address}, {property.city}, {property.state} {property.zipCode}
-                    </span>
-                  </div>
-                </div>
-                <div className="h-96">
-                  {coordinates ? (
-                    <GoogleMap
-                      center={coordinates}
-                      zoom={16}
-                      markers={[
-                        {
-                          position: coordinates,
-                          title: property.title,
-                          info: `${formatPrice(property.price)} • ${property.bedrooms} bed, ${property.bathrooms} bath`,
-                        },
-                      ]}
-                      height="384px"
-                    />
-                  ) : (
-                    <div className="flex items-center justify-center h-full bg-gray-100">
-                      <div className="text-center">
-                        <MapPin className="w-12 h-12 text-gray-400 mx-auto mb-2" />
-                        <p className="text-gray-600">Loading map...</p>
-                      </div>
-                    </div>
-                  )}
+              <div className="flex items-start rounded-lg bg-gray-50 p-5">
+                <MapPin className="mr-3 mt-1 h-5 w-5 shrink-0 text-primary-600" />
+                <div>
+                  <p className="font-medium text-gray-800">
+                    {property.address}
+                  </p>
+                  <p className="mt-1 text-gray-600">
+                    {property.city}, {property.state} {property.zipCode}
+                  </p>
                 </div>
               </div>
             </div>

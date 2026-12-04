@@ -1,9 +1,16 @@
+
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { 
-  Star, User, Calendar, ThumbsUp, MessageSquare, Shield, 
-  Award, Filter, Search, ChevronDown, Plus, Eye, Edit, Trash2
+import {
+  Star,
+  User,
+  Calendar,
+  ThumbsUp,
+  Shield,
+  Search,
+  Plus,
 } from 'lucide-react';
+
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080';
 

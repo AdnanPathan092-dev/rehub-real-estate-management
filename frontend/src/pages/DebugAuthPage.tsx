@@ -15,17 +15,6 @@ const DebugAuthPage: React.FC = () => {
     window.location.href = '/login';
   };
 
-  const forceLogout = () => {
-    console.log('🚪 Force logout initiated...');
-    localStorage.clear();
-    sessionStorage.clear();
-    // Clear any cookies if they exist
-    document.cookie.split(";").forEach(function(c) { 
-      document.cookie = c.replace(/^ +/, "").replace(/=.*/, "=;expires=" + new Date().toUTCString() + ";path=/"); 
-    });
-    console.log('✅ All data cleared, redirecting to login...');
-    window.location.href = '/login';
-  };
 
   const debugToken = () => {
     const storedToken = localStorage.getItem('token');

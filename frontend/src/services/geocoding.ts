@@ -72,7 +72,10 @@ export class GeocodingService {
   }
 
   // Get default coordinates for a city/state (fallback when exact address geocoding fails)
-  static getDefaultCoordinates(city: string, state: string): { lat: number; lng: number } {
+  static getDefaultCoordinates(
+  city: string,
+  _state: string
+): { lat: number; lng: number } {
     const cityDefaults: { [key: string]: { lat: number; lng: number } } = {
       'new york': { lat: 40.7128, lng: -74.0060 },
       'los angeles': { lat: 34.0522, lng: -118.2437 },

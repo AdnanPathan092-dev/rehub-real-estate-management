@@ -1,6 +1,6 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Shield, Users, Home, Map, BarChart2 } from 'lucide-react';
+import { Shield, Users, Home, BarChart2 } from 'lucide-react';
 
 const AdminDashboard: React.FC = () => {
   const navigate = useNavigate();
